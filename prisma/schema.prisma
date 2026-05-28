@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admins {
+  id String @id @default(uuid()) @db.VarChar(255)
+
+  name            String
+  email           String? @unique @db.VarChar(255)
+  phone           String? @db.VarChar(255)
+  loginId         String  @unique @db.VarChar(255)
+  password        String  @db.Text
+  encryptPassword String  @db.Text
+  avatar          String? @db.Text
+  status          Boolean @default(true)
+  isSuperAdmin    Boolean @default(false)
+
+  role   Roles?  @relation(fields: [roleId], references: [id])
+  roleId String? @db.VarChar(255)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Roles {
+  id     String  @id @default(uuid()) @db.VarChar(255)
+  name   String  @unique @db.VarChar(255)
+  key    String  @unique @db.VarChar(255)
+  status Boolean @default(true)
+
+  admins          Admins[]
+  rolePermissions RolePermissions[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model Permissions {
+  id              String            @id @default(uuid()) @db.VarChar(255)
+  title           String            @db.VarChar(255)
+  name            String            @db.VarChar(255)
+  key             String            @db.VarChar(255)
+  sort            Int
+  RolePermissions RolePermissions[]
+}
+
+model RolePermissions {
+  id     String @id @default(uuid()) @db.VarChar(255)
+  role   Roles  @relation(fields: [roleId], references: [id])
+  roleId String @db.VarChar(255)
+
+  permission   Permissions @relation(fields: [permissionId], references: [id])
+  permissionId String      @db.VarChar(255)
+}
